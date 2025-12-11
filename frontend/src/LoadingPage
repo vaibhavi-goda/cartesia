@@ -1,0 +1,83 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+
+const LoadingPage = () => {
+  const navigate = useNavigate();
+  const [dots, setDots] = useState("");
+  
+  const input = sessionStorage.getItem("voiceAgentInput") || "";
+  
+  // Extract person name for personalized message (default to Thomas Edison for demo)
+  const personName = "Thomas Edison";
+
+  useEffect(() => {
+    // Redirect if no input
+    if (!input) {
+      navigate("/");
+      return;
+    }
+
+    // Animate dots
+    const dotsInterval = setInterval(() => {
+      setDots(prev => prev.length >= 3 ? "" : prev + ".");
+    }, 500);
+
+    // Simulate loading and navigate to conversation
+    const timeout = setTimeout(() => {
+      navigate("/conversation");
+    }, 3000);
+
+    return () => {
+      clearInterval(dotsInterval);
+      clearTimeout(timeout);
+    };
+  }, [input, navigate]);
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center p-6">
+      <div className="w-full max-w-lg text-center space-y-8">
+        {/* Animated loader */}
+        <div className="relative">
+          <div className="w-24 h-24 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+            <Loader2 className="w-12 h-12 text-primary animate-spin" />
+          </div>
+          <div className="absolute inset-0 w-24 h-24 mx-auto rounded-full border-2 border-primary/20 animate-pulse" />
+        </div>
+
+        {/* Loading messages */}
+        <div className="space-y-4">
+          <h1 className="text-2xl font-bold">
+            Your Agent will be ready soon{dots}
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            Sit tight and get ready to talk to <span className="text-primary font-semibold">{personName}</span>
+          </p>
+        </div>
+
+        {/* Excitement prompt */}
+        <div className="pt-4">
+          <p className="text-xl font-medium text-foreground">
+            Are you excited? 🎉
+          </p>
+          <p className="text-sm text-muted-foreground mt-2">
+            Preparing your personalized conversation experience...
+          </p>
+        </div>
+
+        {/* Progress indicators */}
+        <div className="flex justify-center gap-2">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="w-2 h-2 rounded-full bg-primary animate-pulse"
+              style={{ animationDelay: `${i * 200}ms` }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LoadingPage;
